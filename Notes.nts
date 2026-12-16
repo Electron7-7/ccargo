@@ -1,0 +1,6 @@
+[12/16/26]
+Starting this project with the simple idea of making an all-in-one C/C++ project manager, loosely based on Rust's Cargo.
+
+An idea I have for project structure is that CCargo will prompt the user for the type of structure, with the choices being a Cargo-like structure (e.g. src/, src/bin, target/, etc) or a more traditional/customizable C++ structure (e.g. src/, src/some_dir, build/, etc). The structure can be customized via a config file (think Cargo.toml); some ideas include specifying directories containing source code, whether or not those directories pertain to specific binaries (e.g. Cargo's src/bin structure), file globbing(?), include paths, etc. If any of these customization options are set, the project "type" is automatically changed from "Cargo-like" to "custom".
+
+In the future, I'd like to implement a sort of "repository" system. An idea I had was that you could add GitHub as a repository and CCargo would automatically detect build/install steps, prompt the user for inputs (e.g. library type, install location, etc), and attempt to automatically build/install the binary. Alongside this, I could make a custom repository standard based loosely on Rust's Crate system.
