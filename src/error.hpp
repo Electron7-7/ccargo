@@ -1,0 +1,15 @@
+#ifndef CCARGO_ERROR_H
+#define CCARGO_ERROR_H
+
+enum Error: int
+{
+	OK=0,
+	FAILED,
+	ERR_FILE_EXISTS,
+	ERR_INVALID_FILE,
+	ERR_INVALID_DIR,
+	ERR_FILE_NOT_FOUND,
+	ERR_EMPTY,
+};
+
+#endif // CCARGO_ERROR_H
