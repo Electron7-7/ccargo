@@ -1,0 +1,11 @@
+# Examples/ideas for future options
+[ccargo]
+cpp_standard=26
+c_standard=96
+pch=pch.h
+
+# If there were sub-directories for multiple binaries/libraries
+[binary_2]
+cpp_standard=14
+c_standard=auto # not strictly necessary
+pch=src/pch.h
