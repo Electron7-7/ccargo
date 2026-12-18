@@ -3,6 +3,9 @@
 
 #include "error.hpp"
 #include <string>
+#ifdef CCARGO_DEBUG
+#	include <source_location>
+#endif
 
 namespace Logger
 {
@@ -18,7 +21,6 @@ namespace Logger
 		NOTIFICATION=0,
 		WARNING=1,
 		ERROR=2,
-		DEBUG=3,
 	};
 
 	enum FileOverwriteType
@@ -31,6 +33,11 @@ namespace Logger
 	const std::string& get_logfile_path();
 	Error try_set_logfile_path(std::string inPath, FileOverwriteType inOverwriteType) noexcept;
 	void log(const std::string& inMessage, LogLevel inLevel = NOTIFICATION, bool inWriteToLogfile = true);
+#ifdef CCARGO_DEBUG
+	void log_debug(const std::string& inMessage, bool inWriteToLogFile = true, const std::source_location inLocation = std::source_location::current());
+#else
+	inline void log_debug(const std::string& inMessage, bool inWriteToLogFile = true) {}
+#endif
 };
 
 #endif // CCARGO_LOG_H
