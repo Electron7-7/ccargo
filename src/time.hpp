@@ -12,6 +12,7 @@ namespace Runtime
     inline const std::chrono::time_point cProgramStartSteady = std::chrono::steady_clock::now();
     inline const std::chrono::time_point cProgramStartSystem = std::chrono::system_clock::now();
     inline constexpr const char* cTimeFormat = "{:%X}";
+    inline constexpr const char* cDateFormat = "{:%F}";
 
     inline double Start()
     { return std::chrono::duration<double>(cProgramStartSteady.time_since_epoch()).count(); }
@@ -21,6 +22,9 @@ namespace Runtime
 
     inline double Elapsed()
     { return (Current() - Start()); }
+
+    inline std::string CurrentDateFormatted()
+    { return std::format(cDateFormat, std::chrono::current_zone()->to_local(SYSTEM_NOW)); }
 
     inline std::string StartFormatted()
     { return std::format(cTimeFormat, std::chrono::current_zone()->to_local(cProgramStartSystem)); }
