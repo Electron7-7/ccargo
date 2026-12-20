@@ -3,6 +3,7 @@
 
 #include "error.hpp"
 #include <string>
+
 #ifdef CCARGO_DEBUG
 #	include <source_location>
 #endif
@@ -18,21 +19,16 @@ namespace Logger
 
 	enum LogLevel: unsigned short
 	{
-		NOTIFICATION=0,
-		WARNING=1,
-		ERROR=2,
+		NOTIFICATION=1,
+		WARNING=2,
+		ERROR=3,
 	};
 
-	enum FileOverwriteType
-	{
-		REPLACE, // Overwrite the file if it exists
-		RENAME,  // Rename the file if it exists
-		RETURN,  // Do nothing (and usually return 'false')
-	};
-
-	const std::string& get_logfile_path();
-	Error try_set_logfile_path(std::string inPath, FileOverwriteType inOverwriteType) noexcept;
+	std::string get_logfile_path();
+	Error try_set_logfile_path(const std::string& inPath) noexcept;
 	void log(const std::string& inMessage, LogLevel inLevel = NOTIFICATION, bool inWriteToLogfile = true);
+	void log_raw(const std::string& inMessage, bool inWriteToLogFile);
+
 #ifdef CCARGO_DEBUG
 	void log_debug(const std::string& inMessage, bool inWriteToLogFile = true, const std::source_location inLocation = std::source_location::current());
 #else
