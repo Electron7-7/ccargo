@@ -1,8 +1,8 @@
 #include "filesystem.hpp"
 #include "logger.hpp"
 
-#include "filesystem.cpp"   // TODO: remove when usign ccargo to compoile the project
-#include "logger.cpp"       // TODO: remove when usign ccargo to compoile the project
+#include "filesystem.cpp"   // TODO: remove when using ccargo to compile the project
+#include "logger.cpp"       // TODO: remove when using ccargo to compile the project
 
 #define FS std::filesystem
 
