@@ -10,3 +10,6 @@ Update on the project structure: I think I might have the CCargo default structu
 Another idea is that the default CCargo structure would support sub-directories for organization, regardless of whether or not it's a single-binary or multi-binary project.
 
 Oh, and support generating compile_commands.json file(s) for clangd?
+
+[12/20/26]
+Did a full revamp of the filesystem and logging code. Added a makefile for temporary building. Now I can move on to the real meat of this project.
