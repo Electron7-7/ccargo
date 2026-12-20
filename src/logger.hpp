@@ -11,7 +11,11 @@
 namespace Logger
 {
 	inline constinit const char
+#ifdef CCARGO_DEBUG
+		*DEFAULT_LOGFILE_PATH{"ccargo_debug_log"},
+#else
 		*DEFAULT_LOGFILE_PATH{"ccargo_log"},
+#endif
 		*LABEL_NOTIF{"(NOTIFICATION)"},
 		*LABEL_WARNING{"(WARNING)"},
 		*LABEL_ERROR{"(ERROR)"},
