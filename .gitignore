@@ -1,3 +1,5 @@
 /target
-
-*.sublime-*
+/ccargo_*log
+/.cache
+/*.sublime-*
+compile_commands.json
