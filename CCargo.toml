@@ -1,11 +1,80 @@
 # Examples/ideas for future options
-[ccargo]
+[[targets]]
+# If no 'root' option is given, the first target's root directory defaults to 'src/'
+name="ccargo"
 cpp_standard=26
-c_standard=96
-pch=pch.h
+c_standard=23
+include_dirs=['src/']
+# By default, if 'is_unity_build' is 'true', CCargo will attempt to prevent multiple definition linker errors by only compiling source files
+# that aren't included by other source files. In order to do this, CCargo will search every single source file for '#include' directives
+# and then check if those directives include source files. This can be time consuming in larger projects, so if you enable unity builds,
+# it is also heavily reccomended that you set 'trust_unity_developer' to 'true', which skips this safety check.
+is_unity_build=true # 'false' by default
+trust_unity_developer=true # 'false' by default
+# The version number can also be defined in a single 'version' variable as a string (e.g. version="0.1.0")
+# If you do that, however, you can't use the automatic preprocessor definitions option and will need to define them yourself
+major_version=0
+minor_version=1
+patch_version=0
+# Adds preprocessor definitions for major, minor, and patch as numbers, and the entire version as a string
+# Ex: #define CCARGO_VERSION_MAJOR 0
+# Ex: #define CCARGO_VERSION_STR "0.1.0"
+add_version_definitions=true
+# Specifying source file extensions is optional, but can be helpful in differentiating C from C++ if necessary
+# Specifying source file extensions will replace all default extensions for that language
+# You can specify one extension with a string or multiple with a string array
+# You can decide to poach an extension(s) (e.g. using '.cc' for C++ files means it'll no longer be used for C files)
+# You can also choose to disable C++ or C entirely and CCargo will assign all default extensions to the remaining language
+# ('disable_cpp=true' or 'disable_c=true')
+# You can disable both C++ and C... if you want to
+cpp_source_ext='.cpp' # The default extension for C++ source files is .cpp
+c_source_ext=['.c', '.cc'] # The default extensions for C source files are .c and .cc
+[[targets.versions]]
+name="Debug"
+use_default_debug_compiler_options=true # Defaults to true if the target's name is 'debug' (capitalization unimportant)
+# If you want to add to a previous option without overriding it, use the syntax '<option>_add'
+cpp_definitions_add=['CCARGO_DEBUG'] # This will add 'CCARGO_DEBUG' to 'cpp_definitions'
+[[targets.versions]]
+name="Release"
+use_default_release_compiler_options=true # Defaults to true if the target's name is 'release' (capitalization unimportant)
+cpp_definitions_add=['CCARGO_RELEASE']
 
-# If there were sub-directories for multiple binaries/libraries
-[binary_2]
+# Example of the case where there are multiple binaries/libraries
+[[targets]]
+name="some-library" # if empty, will be set to the lastmost directory name found in 'root' (e.g. 'root=src/binary_2' would be 'binary_2')
+is_library=true # all targets are assumed to be executables unless 'is_library' is true
+root="src/binary_2" # by default, uses 'src/<target name>/' as the root directory
+# Specifying source directories to search for valid source files in; the root directory is always used by default
+# so specifying it here is unnecessary
+# Relative paths are allowed (relative to the target's root directory)
+# Absolute paths are allowed (starting from the same directory the CCargo.toml file is in)
+# Recursing backwards or accessing other directories not in the root directory is allowed but very discouraged
+source_dirs=['best_practice/', 'src/binary_2/allowed_but_messy', '../allowed_but_very_discouraged']
+# You can tell CCargo to ignore specific source files when compiling, or to only compile specific source files (useful for unity builds)
+# Ex: the following line will ignore 'src/binary_2/some-source.cpp' and 'src/binary_2/best_practice/some-source.cpp'
+ignore_source_files=['some-source.cpp', 'best_practice/some-source.cpp']
+# Ex: the following line would only compile 'src/binary_2/main.cpp' if un-commented
+# ignore_all_source_files_except=['main.cpp']
+cpp_definitions=['SOME_CPP_PRECOMPILER_DEFINITION', 'SOMETHING="something else"']
 cpp_standard=14
-c_standard=auto # not strictly necessary
-pch=src/pch.h
+pch='src/pch.h' # pre-compiled header files are compiled with C++ rules and arguments unless specified via 'pch_is_c=true'
+# Targets can have different versions; if a target is a library, defined versions exist for all types (e.g. static, dynamic, etc)
+# unless disabled via 'unused_types'
+# Ex: 'unused_versions=["DebugType2"]' in '[target.dynamic]' disables the "DebugType2" version for the dynamic build only
+[[targets.versions]]
+name="Debug"
+pch=''
+cpp_definitions=['CCARGO_DEBUG'] # This will override 'cpp_definitions' entirely
+[[targets.versions]]
+name="DebugType2"
+cpp_definitions_add=['CCARGO_DEBUG_2']
+[[targets.versions]]
+name="Release"
+is_default=true
+# Options for the static build of the library
+# All options defined above are considered "default" options and are used unless overridden
+# Ex: 'pch=""' in '[target.static]' would disable the pre-compiled header for the static build only
+[targets.static]
+is_default=true # libraries are dynamic (.so/.dll) by default, unless 'is_default=true' is set in '[target.static]'
+[targets.dynamic]
+unused_versions=["DebugType2"]
