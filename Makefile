@@ -1,4 +1,6 @@
-.PHONY: release debug
+.PHONY: all release debug
+
+all: debug release
 
 debug:
 	clang++ -std=c++26 -g -O0 -I=src/ -DCCARGO_DEBUG -o target/debug/build/ccargo/main.o -c src/main.cpp
