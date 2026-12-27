@@ -10,7 +10,7 @@
 
 namespace Logger
 {
-	inline constinit const char
+	inline constexpr const char
 #ifdef CCARGO_DEBUG
 		*DEFAULT_LOGFILE_PATH{"ccargo_debug_log"},
 #else
@@ -30,12 +30,15 @@ namespace Logger
 
 	std::string get_logfile_path();
 	Error try_set_logfile_path(const std::string& inPath) noexcept;
-	void log(const std::string& inMessage, LogLevel inLevel = NOTIFICATION, bool inWriteToLogfile = true);
 	void log_raw(const std::string& inMessage, bool inWriteToLogFile);
 
 #ifdef CCARGO_DEBUG
+	void log(const std::string& inMessage, LogLevel inLevel = NOTIFICATION, bool inWriteToLogfile = true, const std::source_location inLocation = std::source_location::current());
+    Error log_status(Error inStatus, bool inOnlyLogErrors = true, bool inWriteToLogfile = true, const std::source_location inLocation = std::source_location::current());
 	void log_debug(const std::string& inMessage, bool inWriteToLogFile = true, const std::source_location inLocation = std::source_location::current());
 #else
+    void log(const std::string& inMessage, LogLevel inLevel = NOTIFICATION, bool inWriteToLogfile = true);
+    Error log_status(Error inStatus, bool inOnlyLogErrors = true, bool inWriteToLogfile = true);
 	inline void log_debug(const std::string& inMessage, bool inWriteToLogFile = true) {}
 #endif
 };

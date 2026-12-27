@@ -3,8 +3,21 @@
 #include "filesystem.hpp"
 #include <print>
 
+#ifdef CCARGO_DEBUG
+#define DEBUG_LOG(LEVEL, MESSAGE, LOCATION_VAR, LOGFILE_VAR) log_raw(std::format("[{} {}] {} {}({}:{}) `{}`: {}", \
+        Runtime::CurrentDateFormatted(), \
+        Runtime::CurrentFormatted(), \
+        labels[LEVEL], \
+        LOCATION_VAR.file_name(), \
+        LOCATION_VAR.column(), \
+        LOCATION_VAR.line(), \
+        LOCATION_VAR.function_name(), \
+        MESSAGE), \
+        LOGFILE_VAR)
+#endif
+
 static File logfile{};
-static const char* const labels[4]
+static constinit const char* const labels[4]
 {
     Logger::LABEL_DEBUG,
     Logger::LABEL_NOTIF,
@@ -41,6 +54,27 @@ void Logger::log_raw(const std::string& inMessage, bool inWriteToLogfile)
     }
 }
 
+#ifdef CCARGO_DEBUG
+void Logger::log(const std::string& inMessage, LogLevel inLevel, bool inWriteToLogfile, const std::source_location inLocation)
+{
+    if((unsigned short)inLevel > 3)
+    {
+        log(std::format("Received invalid LogLevel value ({}) for log message '{}'. It will be changed to LogLevel::ERROR", (unsigned short)inLevel, inMessage));
+        inLevel = ERROR;
+    }
+    if(inLevel == ERROR)
+    {
+        DEBUG_LOG(inLevel, inMessage, inLocation, inWriteToLogfile);
+        return;
+    }
+    log_raw(std::format("[{} {}] {} {}",
+        Runtime::CurrentDateFormatted(),
+        Runtime::CurrentFormatted(),
+        labels[inLevel],
+        inMessage),
+    inWriteToLogfile);
+}
+#else
 void Logger::log(const std::string& inMessage, LogLevel inLevel, bool inWriteToLogfile)
 {
     if((unsigned short)inLevel > 3)
@@ -55,19 +89,29 @@ void Logger::log(const std::string& inMessage, LogLevel inLevel, bool inWriteToL
             inMessage),
         inWriteToLogfile);
 }
+#endif // CCARGO_DEBUG
+
+#ifdef CCARGO_DEBUG
+Error Logger::log_status(Error inStatus, bool inOnlyLogErrors, bool inWriteToLogfile, const std::source_location inLocation)
+{
+    if(inStatus != OK or not inOnlyLogErrors)
+    {
+        DEBUG_LOG((inStatus == OK) ? NOTIFICATION : ERROR, get_error_message(inStatus), inLocation, inWriteToLogfile);
+    }
+    return inStatus;
+}
+#else
+Error Logger::log_status(Error inStatus, bool inOnlyLogErrors, bool inWriteToLogfile)
+{
+    if(inStatus != OK or not inOnlyLogErrors)
+        { log(get_error_message(inStatus), (inStatus == OK) ? NOTIFICATION : ERROR, inWriteToLogfile); }
+    return inStatus;
+}
+#endif // CCARGO_DEBUG
 
 #ifdef CCARGO_DEBUG
 void Logger::log_debug(const std::string& inMessage, bool inWriteToLogfile, const std::source_location inLocation)
 {
-    log_raw(std::format("[{} {}] {} {}({}:{}) `{}`: {}",
-            Runtime::CurrentDateFormatted(),
-            Runtime::CurrentFormatted(),
-            labels[0],
-            inLocation.file_name(),
-            inLocation.column(),
-            inLocation.line(),
-            inLocation.function_name(),
-            inMessage),
-        inWriteToLogfile);
+    DEBUG_LOG(0, inMessage, inLocation, inWriteToLogfile);
 }
 #endif
