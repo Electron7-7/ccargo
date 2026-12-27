@@ -13,3 +13,6 @@ Oh, and support generating compile_commands.json file(s) for clangd?
 
 [12/20/26]
 Did a full revamp of the filesystem and logging code. Added a makefile for temporary building. Now I can move on to the real meat of this project.
+
+[12/27/26]
+Initial GitHub push and updating of the branches.
